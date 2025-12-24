@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha RPG</title>
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#0e0e12; color:#fff; }
+nav { display:flex; background:#16161d; overflow-x:auto; }
+nav button { flex:1; padding:12px; background:none; border:none; color:#aaa; font-size:14px; }
+nav button.active { color:#fff; border-bottom:2px solid #8b5cf6; }
+section { display:none; padding:15px; }
+section.active { display:block; }
+.card { background:#1c1c26; padding:14px; border-radius:12px; margin-bottom:14px; }
+input, select { width:100%; padding:8px; margin-top:6px; border-radius:6px; border:none; }
+.attr-card { background:#222230; padding:12px; border-radius:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+.attr-card span { cursor:pointer; display:block; margin-bottom:6px; }
+.small { font-size:12px; color:#aaa; }
+button.plus, button.minus { background:#8b5cf6; color:#fff; border:none; border-radius:6px; width:28px; height:28px; cursor:pointer; }
+button.plus:hover, button.minus:hover { background:#a78bfa; }
+.attr-value { width:32px; text-align:center; display:inline-block; }
+
+.bar-container { width:200px; height:25px; border-radius:6px; overflow:hidden; position:relative; background:#222; display:flex; align-items:center; justify-content:center; margin:10px 0; }
+.bar-fill { height:100%; width:0; position:absolute; top:0; left:0; z-index:1; }
+.bar-text { position:absolute; width:100%; text-align:center; color:#fff; font-weight:bold; z-index:2; }
+</style>
+</head>
+<body>
+
+<nav>
+  <button class="active" onclick="openTab('perfil')">Perfil</button>
+  <button onclick="openTab('atributos')">Atributos</button>
+  <button onclick="openTab('classes')">Classes</button>
+  <button onclick="openTab('graus')">Graus</button>
+  <button onclick="openTab('rpg')">RPG</button>
+  <button onclick="openTab('vida')">Vida</button>
+</nav>
+
+<!-- PERFIL -->
+<section id="perfil" class="active">
+  <div class="card">
+    <input type="file" accept="image/*" onchange="loadPhoto(event)">
+    <img id="photo" style="width:100%;border-radius:12px;margin-top:10px;">
+    <input placeholder="Nome do personagem" id="nome">
+    <input placeholder="Email" id="email">
+    <p>Classe: <b id="perfilClasse">Não escolhida</b></p>
+    <p>Grau: <b id="perfilGrau">Civil</b></p>
+    <p>RPG: <b id="perfilRpg">Nenhum</b></p>
+  </div>
+</section>
+
+<!-- ATRIBUTOS -->
+<section id="atributos">
+  <div class="card">
+    <p>Pontos gastos: <span id="pontosGastos">0</span></p>
+    <p>Pontos restantes: <span id="pontosRestantes">3</span></p>
+
+    <div class="attr-card">
+      <span>Força</span>
+      <button class="minus" onclick="alterar('forca', -1)">−</button>
+      <span class="attr-value" id="forca">1</span>
+      <button class="plus" onclick="alterar('forca', 1)">+</button>
+    </div>
+
+    <div class="attr-card">
+      <span>Velocidade</span>
+      <button class="minus" onclick="alterar('velocidade', -1)">−</button>
+      <span class="attr-value" id="velocidade">1</span>
+      <button class="plus" onclick="alterar('velocidade', 1)">+</button>
+    </div>
+
+    <div class="attr-card">
+      <span>Energia Amaldiçoada</span>
+      <button class="minus" onclick="alterar('energia', -1)">−</button>
+      <span class="attr-value" id="energia">1</span>
+      <button class="plus" onclick="alterar('energia', 1)">+</button>
+    </div>
+
+    <div class="attr-card">
+      <span>Resistência</span>
+      <button class="minus" onclick="alterar('resistencia', -1)">−</button>
+      <span class="attr-value" id="resistencia">1</span>
+      <button class="plus" onclick="alterar('resistencia', 1)">+</button>
+    </div>
+
+    <label>
+      <input type="checkbox" id="somarDados"> Somar dados
+    </label>
+    <p id="resultado"></p>
+
+    <!-- NOVA ABA DE VALORES FINAIS -->
+    <div class="card" style="margin-top:12px;">
+      <h3>Valores Finais</h3>
+      <p>Força: <span id="forcaFinal">5</span></p>
+      <p>Velocidade: <span id="velocidadeFinal">5</span></p>
+      <p>Resistência: <span id="resistenciaFinal">5</span></p>
+      <p>Energia Amaldiçoada: <span id="energiaFinal">0</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- CLASSES -->
+<section id="classes">
+  <div class="card">
+    <select onchange="setClasse(this.value)">
+      <option value="">Escolha a classe</option>
+      <option value="Feiticeiro">Feiticeiro</option>
+      <option value="Maldição">Maldição</option>
+    </select>
+    <p id="descricaoClasse" class="small"></p>
+  </div>
+</section>
+
+<!-- GRAUS -->
+<section id="graus">
+  <div class="card">
+    <select onchange="setGrau(this.value)">
+      <option>Civil</option>
+      <option>Semi-Grau 4</option>
+      <option>Grau 4</option>
+      <option>Semi-Grau 3</option>
+      <option>Grau 3</option>
+      <option>Semi-Grau 2</option>
+      <option>Grau 2</option>
+      <option>Semi-Grau 1</option>
+      <option>Grau 1</option>
+      <option>Grau Especial</option>
+    </select>
+    <p class="small" id="limiteInfo"></p>
+  </div>
+</section>
+
+<!-- RPG -->
+<section id="rpg">
+  <div class="card">
+    <input placeholder="Código do RPG" id="codigoRpg">
+    <button onclick="entrarRpg()">Entrar</button>
+  </div>
+</section>
+
+<!-- VIDA -->
+<section id="vida">
+  <div class="card">
+    <h3>Vida</h3>
+    <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
+      <button onclick="alterarVida(-200)">«</button>
+      <button onclick="alterarVida(-10)">←</button>
+      <button onclick="alterarVida(-1)">−</button>
+      <div class="bar-container">
+        <div id="barraVida" class="bar-fill" style="background:red;"></div>
+        <div id="valorVida" class="bar-text">200 / 200</div>
+      </div>
+      <button onclick="alterarVida(1)">+</button>
+      <button onclick="alterarVida(10)">→</button>
+      <button onclick="alterarVida(200)">»</button>
+    </div>
+
+    <h3>Energia Amaldiçoada</h3>
+    <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
+      <button onclick="alterarEnergia(-200)">«</button>
+      <button onclick="alterarEnergia(-10)">←</button>
+      <button onclick="alterarEnergia(-1)">−</button>
+      <div class="bar-container">
+        <div id="barraEnergia" class="bar-fill" style="background:blue;"></div>
+        <div id="valorEnergia" class="bar-text">0 / 0</div>
+      </div>
+      <button onclick="alterarEnergia(1)">+</button>
+      <button onclick="alterarEnergia(10)">→</button>
+      <button onclick="alterarEnergia(200)">»</button>
+    </div>
+  </div>
+</section>
+
+<script>
+// Limites por grau
+const limites = {
+  "Civil": 3,
+  "Semi-Grau 4": 6,
+  "Grau 4": 10,
+  "Semi-Grau 3": 14,
+  "Grau 3": 18,
+  "Semi-Grau 2": 22,
+  "Grau 2": 26,
+  "Semi-Grau 1": 30,
+  "Grau 1": 35,
+  "Grau Especial": 45
+};
+
+let grauAtual = "Civil";
+let pontosMax = limites[grauAtual];
+let pontosGastos = 0;
+const atributos = ["forca","velocidade","energia","resistencia"];
+
+// Barras
+let vidaMax = 200;
+let vidaAtual = 200;
+let energiaMax = 0;
+let energiaAtual = 0;
+
+// Atualiza valores finais e barras a partir dos atributos
+function atualizarValoresFinais() {
+  let forca = Number(document.getElementById('forca').textContent);
+  let velocidade = Number(document.getElementById('velocidade').textContent);
+  let resistencia = Number(document.getElementById('resistencia').textContent);
+  let energia = Number(document.getElementById('energia').textContent);
+
+  const classe = document.getElementById('perfilClasse').innerText;
+  const grau = document.getElementById('perfilGrau').innerText;
+
+  let baseForca = 0, baseVel = 0, baseRes = 0, baseEnergia = 0;
+
+  if(classe === "Feiticeiro") {
+    if(grau === "Civil") {
+      baseForca = 5; baseVel = 5; baseRes = 5; baseEnergia = 0;
+      vidaMax = 200;
+      energiaMax = 0;
+    } else {
+      baseForca = 10; baseVel = 10; baseRes = 10; baseEnergia = energia * 50;
+      vidaMax = 200 + 100*(Object.values(limites).indexOf(limites[grau])-0); // exemplo
+      energiaMax = baseEnergia + (energia-1)*50;
+    }
+  } else if(classe === "Maldição") {
+    baseForca = 10; baseVel = 10; baseRes = 10; baseEnergia = 300;
+    vidaMax = 200 + 100*(Object.values(limites).indexOf(limites[grau])-0);
+    energiaMax = 300 + (energia-1)*50;
+  }
+
+  document.getElementById('forcaFinal').textContent = baseForca + (forca-1)*10;
+  document.getElementById('velocidadeFinal').textContent = baseVel + (velocidade-1)*10;
+  document.getElementById('resistenciaFinal').textContent = baseRes + (resistencia-1)*10;
+  document.getElementById('energiaFinal').textContent = baseEnergia;
+
+  atualizarVida();
+  atualizarEnergia();
+}
+
+// Altera atributos
+function alterar(attr, delta) {
+  const el = document.getElementById(attr);
+  let val = Number(el.textContent);
+  let max = limites[grauAtual];
+  if(delta>0 && pontosGastos < pontosMax) {
+    if(val<max) { val++; pontosGastos++; }
+  }
+  if(delta<0 && val>1) { val--; pontosGastos--; }
+  el.textContent = val;
+  document.getElementById("pontosGastos").textContent = pontosGastos;
+  document.getElementById("pontosRestantes").textContent = pontosMax - pontosGastos;
+
+  atualizarValoresFinais();
+}
+
+// BARRAS
+function atualizarVida() {
+  document.getElementById("barraVida").style.width = Math.min((vidaAtual/vidaMax)*200,200)+"px";
+  document.getElementById("valorVida").textContent = vidaAtual + " / " + vidaMax;
+}
+
+function alterarVida(delta){
+  vidaAtual += delta;
+  if(vidaAtual<0) vidaAtual=0;
+  if(vidaAtual>vidaMax) vidaAtual=vidaMax;
+  atualizarVida();
+}
+
+function atualizarEnergia(){
+  document.getElementById("barraEnergia").style.width = energiaMax ? Math.min((energiaAtual/energiaMax)*200,200)+"px" : "0px";
+  document.getElementById("valorEnergia").textContent = energiaAtual + " / " + energiaMax;
+}
+
+function alterarEnergia(delta){
+  energiaAtual += delta;
+  if(energiaAtual<0) energiaAtual=0;
+  if(energiaAtual>energiaMax) energiaAtual=energiaMax;
+  atualizarEnergia();
+}
+
+function openTab(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  event.target.classList.add("active");
+}
+
+function setClasse(c){
+  document.getElementById("perfilClasse").innerText = c;
+  document.getElementById("descricaoClasse").innerText =
+    c==="Feiticeiro" ? "Alunos jujutsu que exterminam maldições. Podem reencarnar."
+    : "Espíritos amaldiçoados que renascem no futuro.";
+  atualizarValoresFinais();
+}
+
+function setGrau(g){
+  grauAtual=g;
+  pontosMax=limites[g];
+  pontosGastos=0;
+  document.getElementById("perfilGrau").innerText=g;
+  document.getElementById("limiteInfo").innerText="Limite máximo por atributo: "+limites[g];
+  document.getElementById("pontosGastos").textContent=pontosGastos;
+  document.getElementById("pontosRestantes").textContent=pontosMax-pontosGastos;
+  atributos.forEach(a=>{
+    const el=document.getElementById(a);
+    if(Number(el.textContent)>limites[g]) el.textContent=limites[g];
+  });
+  atualizarValoresFinais();
+}
+
+function entrarRpg(){
+  const codigo=document.getElementById("codigoRpg").value.trim();
+  if(!codigo) return;
+  document.getElementById("perfilRpg").innerText=codigo;
+}
+
+function loadPhoto(e){
+  document.getElementById("photo").src = URL.createObjectURL(e.target.files[0]);
+}
+
+// Rolagem de dados
+atributos.forEach(attr=>{
+  const card=document.querySelector(`#${attr}`).parentElement;
+  const nome=card.querySelector("span");
+  nome.style.cursor="pointer";
+  nome.title="Clique para rolar dados";
+  nome.addEventListener("click",()=>{
+    const val=Number(document.getElementById(attr).textContent);
+    let rolls=[];
+    for(let i=0;i<val;i++) rolls.push(Math.ceil(Math.random()*20));
+    let resultado=document.getElementById("somarDados").checked
+      ? rolls.reduce((a,b)=>a+b,0)
+      : Math.max(...rolls);
+    document.getElementById("resultado").innerText=`Rolagens (${attr}): ${rolls.join(", ")} | Resultado: ${resultado}`;
+  });
+});
+
+// Inicialização
+atualizarValoresFinais();
+atualizarVida();
+atualizarEnergia();
+</script>
+</body>
+</html>
